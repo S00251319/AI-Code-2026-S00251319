@@ -1,0 +1,21 @@
+% Semantic network representation for the given graph.
+
+% "Write a set of triples that will support the given semantic networks"
+isa(cat, mammal).
+isa(mammal, animal).
+isa(bird, animal).
+
+likes(cat, cream).
+is_coloured(tom, ginger).
+owned_by(tom, john).
+caught(tom, bird).
+sat_on(cat, mat).
+has(mammal, fur).
+
+% "Construct a rule that will prove Tom caught an animal"
+caught_animal(Person) :-
+    caught(Person, Animal),
+    isa(Animal, animal).
+
+%   ?- caught_animal(tom).
+
