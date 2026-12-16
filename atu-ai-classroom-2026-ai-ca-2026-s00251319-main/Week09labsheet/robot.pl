@@ -12,49 +12,31 @@ run :-
     draw_grid(Window, Board, N),
     Start = pos(1, 1),
     Goal = pos(N, N),
-    dfs_path(Start, Goal, Board, N, any_colour, Path),
-    path_labels(Path, Labels),
-    format('DFS path: ~w~n', [Labels]),
-    dfs_path(Start, Goal, Board, N, avoid_green, SafePath),
-    path_labels(SafePath, SafeLabels),
-    format('Path avoiding green cells: ~w~n', [SafeLabels]),
-    animate_path(Window, SafePath, N).
+    (   dfs_path(Start, Goal, Board, N, any_colour, Path)
+    ->  path_labels(Path, Labels),
+        format('DFS path: ~w~n', [Labels]),
+        (   dfs_path(Start, Goal, Board, N, avoid_green, SafePath)
+        ->  path_labels(SafePath, SafeLabels),
+            format('Path avoiding green cells: ~w~n', [SafeLabels]),
+            animate_path(Window, SafePath, N)
+        ;   format('No path avoiding green cells was found.~n', []),
+            animate_path(Window, Path, N)
+        )
+    ;   format('No path from R1C1 to R~dC~d was found.~n', [N, N])
+    ).
 
 create_board(N, Board) :-
-    random_safe_route(N, SafeRoute),
     findall(cell(Row, Col, Colour),
             (between(1, N, Row),
              between(1, N, Col),
-             cell_colour(N, Row, Col, SafeRoute, Colour)),
+             cell_colour(N, Row, Col, Colour)),
             Board).
 
-random_safe_route(N, Route) :-
-    StepsPerDirection is N - 1,
-    findall(down, between(1, StepsPerDirection, _), DownSteps),
-    findall(right, between(1, StepsPerDirection, _), RightSteps),
-    append(DownSteps, RightSteps, Steps),
-    random_permutation(Steps, RandomSteps),
-    route_from_steps(RandomSteps, pos(1, 1), Route).
-
-route_from_steps([], Position, [Position]).
-route_from_steps([Step | Steps], pos(Row, Col), [pos(Row, Col) | Route]) :-
-    next_position(Step, Row, Col, NextRow, NextCol),
-    route_from_steps(Steps, pos(NextRow, NextCol), Route).
-
-next_position(down, Row, Col, NextRow, Col) :-
-    NextRow is Row + 1.
-next_position(right, Row, Col, Row, NextCol) :-
-    NextCol is Col + 1.
-
-cell_colour(_, 1, 1, _, red) :-
+cell_colour(_, 1, 1, red) :-
     !.
-cell_colour(N, N, N, _, gold) :-
+cell_colour(N, N, N, gold) :-
     !.
-cell_colour(_, Row, Col, SafeRoute, Colour) :-
-    memberchk(pos(Row, Col), SafeRoute),
-    !,
-    random_member(Colour, [red, blue]).
-cell_colour(_, _, _, _, Colour) :-
+cell_colour(_, _, _, Colour) :-
     random_member(Colour, [green, red, blue]).
 
 create_window(Window) :-

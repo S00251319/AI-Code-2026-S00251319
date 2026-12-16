@@ -14,10 +14,10 @@ sat_on(cat, mat).
 has(mammal, fur).
 
 % "Construct a rule that will prove Tom caught an animal"
-caught_animal(Person) :-
-    caught(Person, Animal),
+caught_animal(individual) :-
+    caught(individual, Animal),
     isa(Animal, animal).
 
 % Query: ?- caught_animal(tom).
-% Proof: caught(tom, bird), and isa(bird, animal).
+% Proof: caught(tom, bird), and isa(bird, animal). Therefore, caught_animal(tom) is true.
 
