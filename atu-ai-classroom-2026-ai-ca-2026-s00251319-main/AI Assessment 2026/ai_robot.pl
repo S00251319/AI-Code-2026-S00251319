@@ -14,7 +14,8 @@
 % 9. Initial power, costs, and the stay-open assumption are represented.
 % 11. Movement costs 4 amps; feasible alternative routes are compared below.
 % 10. Task execution and per-step console reporting are implemented below.
-% Natural-language command handling is also still unimplemented.
+% Basic natural-language command handling is implemented near the end.
+% Goals have explicit priorities and can explain why they are being pursued.
 
 % Define the meta-rule operator used by the assessment example notation.
 :- op(950, xfx, <-).
@@ -115,6 +116,8 @@ door_status(Room, Status) <-
     door_state(Room, _Corridor, Status).
 
 % Part 1: a small meta-interpreter for conjunctions, rules, and represented facts.
+% Ordinary represented goals are proved from <- rules or meta_fact/1 facts.
+% Task, navigation, and explanation goals are dispatched to their handlers.
 meta_prove(true).
 meta_prove((First, Rest)) :-
     !,
@@ -123,16 +126,88 @@ meta_prove((First, Rest)) :-
 meta_prove(execute_task(Task)) :-
     !,
     run_task(Task).
+meta_prove(execute_navigation(Destination)) :-
+    !,
+    run_navigation(Destination).
+meta_prove(execute_explanation(Goal)) :-
+    !,
+    explain_goal_reason(Goal).
+meta_prove(execute_task_explanation(Task)) :-
+    !,
+    explain_task_plan(Task).
 meta_prove(Goal) :-
     (Goal <- Body),
     meta_prove(Body).
 meta_prove(Goal) :-
     meta_fact(Goal).
 
-% Part 10 task goal; the meta-interpreter dispatches execute_task/1 to the
-% state-threaded task runner below.
+% These meta-rules map user-facing goals to executable handlers. Task stages
+% are kept as a list so their execution order can be chosen by priority.
+goto(Destination) <-
+    execute_navigation(Destination).
+task(get_key) <-
+    execute_task(get_key).
 task(get_key_and_deliver_coffee) <-
     execute_task(get_key_and_deliver_coffee).
+explain_goal(Goal) <-
+    execute_explanation(Goal).
+explain_task(Task) <-
+    execute_task_explanation(Task).
+task_stages(get_key_and_deliver_coffee,
+            [get_key, get_coffee, deliver_coffee_to_paul]) <-
+    true.
+
+% Priority is relative: a higher score means a stage is attempted earlier.
+% The key comes first because Pauls office is locked; coffee must be collected
+% before the final delivery goal can succeed.
+goal_priority(get_key, 30) <- true.
+goal_priority(get_coffee, 20) <- true.
+goal_priority(deliver_coffee_to_paul, 10) <- true.
+
+% These reasons are used both before a task stage runs and by "why" commands.
+goal_reason(get_key,
+            "The key is needed to unlock Paul's office door.") <- true.
+goal_reason(get_coffee,
+            "Coffee must be collected from the canteen before delivery.") <-
+    true.
+goal_reason(deliver_coffee_to_paul,
+            "Delivery is the final goal and depends on having the key and coffee.") <-
+    true.
+
+% Sort the supplied goals by descending priority. Negating the score lets
+% keysort/2 place the highest positive priority first; fail if any goal lacks
+% a priority instead of silently omitting that goal.
+prioritize_goals(Goals, OrderedGoals) :-
+    findall(NegativePriority-Goal,
+            (member(Goal, Goals),
+             meta_prove(goal_priority(Goal, Priority)),
+             NegativePriority is 0 - Priority),
+            PriorityPairs),
+    length(Goals, GoalCount),
+    length(PriorityPairs, GoalCount),
+    keysort(PriorityPairs, SortedPairs),
+    goals_from_priority_pairs(SortedPairs, OrderedGoals).
+
+goals_from_priority_pairs([], []).
+goals_from_priority_pairs([_Priority-Goal | Rest], [Goal | Goals]) :-
+    goals_from_priority_pairs(Rest, Goals).
+
+explain_goal_reason(Goal) :-
+    meta_prove(goal_reason(Goal, Reason)),
+    format("Why R2D2 is pursuing ~w: ~w~n", [Goal, Reason]).
+
+% Describe the planned subgoals and give the rationale for each one without
+% moving the robot or changing its state.
+explain_task_plan(get_key_and_deliver_coffee) :-
+    meta_prove(task_stages(get_key_and_deliver_coffee, Stages)),
+    prioritize_goals(Stages, OrderedStages),
+    format("Task stages in priority order: ~w~n", [OrderedStages]),
+    explain_task_stages(OrderedStages).
+
+explain_task_stages([]).
+explain_task_stages([Goal | Rest]) :-
+    meta_prove(explain_goal(Goal)),
+    explain_task_stages(Rest).
 
 % Part 10: state is explicit and threaded through each action.
 % robot_state(Position, Power, Inventory, OpenRooms, ActionHistory).
@@ -151,6 +226,17 @@ room_door(r111, c111).
 room_door(r113, c113).
 room_door(r115, c115).
 room_door(r117, c117).
+
+% Execute a simple goto/1 meta-goal from R2D2 initial state.
+run_navigation(Destination) :-
+    initial_robot_state(InitialState),
+    goto_location(Destination, InitialState, FinalState),
+    (FinalState = failed ->
+        format("Navigation to ~w failed.~n", [Destination])
+    ; FinalState = robot_state(Position, Power, Inventory, OpenRooms, _History),
+      format("Navigation complete: position=~w, power=~w amps, inventory=~w, open rooms=~w.~n",
+             [Position, Power, Inventory, OpenRooms])
+    ).
 
 % Find legal adjacent positions. The always-open key room is enterable without
 % a key; other closed rooms require the master key and are opened on entry.
@@ -305,24 +391,60 @@ deliver_coffee(
     append(History, [deliver_coffee(r101)], NewHistory),
     format("Step: R2D2 delivers the coffee to Paul's office, r101.~n", []).
 
+% Each subgoal performs its navigation/action pair and returns the resulting
+% state, allowing the next subgoal to use the key, coffee, power, and doors
+% changed by earlier actions.
+execute_task_goal(get_key, State0, State) :-
+    goto_location(r117, State0, KeyRoomState),
+    KeyRoomState \= failed,
+    collect_master_key(KeyRoomState, State).
+execute_task_goal(get_coffee, State0, State) :-
+    goto_location(canteen, State0, CanteenState),
+    CanteenState \= failed,
+    collect_coffee(CanteenState, State).
+execute_task_goal(deliver_coffee_to_paul, State0, State) :-
+    goto_location(r101, State0, OfficeState),
+    OfficeState \= failed,
+    deliver_coffee(OfficeState, State).
+
+execute_task_goals([], State, State).
+execute_task_goals([Goal | Rest], State0, FinalState) :-
+    % Explain the current goal immediately before executing its actions.
+    meta_prove(explain_goal(Goal)),
+    execute_task_goal(Goal, State0, State1),
+    execute_task_goals(Rest, State1, FinalState).
+
+run_task(get_key) :-
+    format("~nTask started: get the master key.~n", []),
+    initial_robot_state(InitialState),
+    (goto_location(r117, InitialState, KeyRoomState),
+     KeyRoomState \= failed,
+     collect_master_key(KeyRoomState,
+                        robot_state(Position, Power, Inventory,
+                                    OpenRooms, History))
+    ->
+     format("Task complete. Position: ~w; power remaining: ~w amps.~n",
+            [Position, Power]),
+     format("Inventory: ~w; open rooms: ~w.~n", [Inventory, OpenRooms]),
+     format("Action history: ~w~n", [History])
+    ;
+     format("Task failed before the key could be collected.~n", [])
+    ).
+
 run_task(get_key_and_deliver_coffee) :-
     format("~nTask started: get the key, collect coffee, deliver it to Paul.~n",
            []),
     initial_robot_state(InitialState),
-    (goto_location(r117, InitialState, KeyRoomState),
-     KeyRoomState \= failed,
-     collect_master_key(KeyRoomState, KeyState),
-     goto_location(canteen, KeyState, CanteenState),
-     CanteenState \= failed,
-     collect_coffee(CanteenState, CoffeeState),
-     goto_location(r101, CoffeeState, OfficeState),
-     OfficeState \= failed,
-     deliver_coffee(OfficeState, FinalState),
+    (meta_prove(task_stages(get_key_and_deliver_coffee, Stages)),
+     prioritize_goals(Stages, OrderedStages),
+     format("Executing subgoals by priority: ~w~n", [OrderedStages]),
+     execute_task_goals(OrderedStages, InitialState, FinalState),
      FinalState = robot_state(Position, Power, Inventory, OpenRooms, History)
     ->
      format("Task complete. Position: ~w; power remaining: ~w amps.~n",
             [Position, Power]),
      format("Inventory: ~w; open rooms: ~w.~n", [Inventory, OpenRooms]),
+     format("How the task was completed (ordered action history):~n", []),
      format("Action history: ~w~n", [History])
     ;
      format("Task failed before delivery could be completed.~n", [])
@@ -330,6 +452,57 @@ run_task(get_key_and_deliver_coffee) :-
 run_task(UnsupportedTask) :-
     format("Unsupported task: ~w.~n",
            [UnsupportedTask]),
+    fail.
+
+% Natural-language interface: supported phrases map to Prolog goals. Input
+% matching is case-insensitive and ignores leading/trailing/repeated spaces;
+% it is a small command vocabulary, not unrestricted language understanding.
+command_goal("go to the canteen", goto(canteen)).
+command_goal("go to canteen", goto(canteen)).
+command_goal("goto canteen", goto(canteen)).
+command_goal("go to paul", goto(r101)).
+command_goal("go to paul's office", goto(r101)).
+command_goal("go to the key room", goto(r117)).
+command_goal("get the key", task(get_key)).
+command_goal("get key", task(get_key)).
+command_goal("deliver coffee to paul", task(get_key_and_deliver_coffee)).
+command_goal("deliver the coffee to paul",
+             task(get_key_and_deliver_coffee)).
+command_goal("get the key and deliver coffee to paul",
+             task(get_key_and_deliver_coffee)).
+command_goal("why are you getting the key", explain_goal(get_key)).
+command_goal("why are you collecting coffee", explain_goal(get_coffee)).
+command_goal("why are you delivering coffee",
+             explain_goal(deliver_coffee_to_paul)).
+command_goal("explain the coffee delivery task",
+             explain_task(get_key_and_deliver_coffee)).
+command_goal("how will you deliver coffee to paul",
+             explain_task(get_key_and_deliver_coffee)).
+
+command_text(Input, Input) :-
+    string(Input),
+    !.
+command_text(Input, Text) :-
+    atom(Input),
+    atom_string(Input, Text).
+
+% Report the translated goal before asking the meta-interpreter to execute it.
+robot_command(Input) :-
+    command_text(Input, RawText),
+    normalize_space(string(TrimmedText), RawText),
+    string_lower(TrimmedText, NormalizedCommand),
+    (command_goal(NormalizedCommand, Goal) ->
+        format("Command interpreted as Prolog goal: ~q~n", [Goal]),
+        meta_prove(Goal)
+    ;
+        format("I do not understand this command: ~w~n",
+               [NormalizedCommand]),
+        fail
+    ).
+
+robot_command(Input) :-
+    \+ command_text(Input, _Text),
+    format("Enter a command as a quoted string or atom.~n", []),
     fail.
 
 
@@ -352,3 +525,9 @@ run_task(UnsupportedTask) :-
 % ?- meta_prove(robot_knows(r2d2, key_location(master_key, r117))).
 % ?- meta_prove(task(get_key_and_deliver_coffee)).
 % ?- meta_prove(move_cost(4)).
+% ?- meta_prove(goto(canteen)).
+% ?- robot_command("go to the canteen").
+% ?- robot_command("get the key").
+% ?- robot_command("deliver coffee to Paul").
+% ?- robot_command("why are you getting the key").
+% ?- robot_command("explain the coffee delivery task").
