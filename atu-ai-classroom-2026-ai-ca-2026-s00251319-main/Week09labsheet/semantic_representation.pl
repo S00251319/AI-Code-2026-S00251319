@@ -4,10 +4,11 @@
 isa(cat, mammal).
 isa(mammal, animal).
 isa(bird, animal).
+isa(tom, cat).
 
 likes(cat, cream).
 is_coloured(tom, ginger).
-owned_by(tom, john).
+is_owned_by(tom, john).
 caught(tom, bird).
 sat_on(cat, mat).
 has(mammal, fur).
@@ -17,5 +18,6 @@ caught_animal(Person) :-
     caught(Person, Animal),
     isa(Animal, animal).
 
-%   ?- caught_animal(tom).
+% Query: ?- caught_animal(tom).
+% Proof: caught(tom, bird), and isa(bird, animal).
 
