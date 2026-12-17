@@ -1,0 +1,454 @@
+Video Submission Link: https://atlantictu-my.sharepoint.com/personal/s00251319_atu_ie/_layouts/15/stream.aspx?id=%2Fpersonal%2Fs00251319_atu_ie%2FDocuments%2FYear%204%2FAI%2FS00251319Labs6-11andAssignmentVideo%2Emp4&referrer=StreamWebApp%2EWeb&referrerScenario=AddressBarCopied%2Eview%2Ede5aad5a-62d7-44a4-9cf3-6d97de56a525
+
+00:00
+Hello, my name is Christopher Lavin and this is my submission for Labs 1 to 11 for AI. 
+00:05
+I'll start off by showcasing all the files for submission.
+00:24
+But for most of these, I'll be showcasing the code here. 
+00:27
+Starting off with week 6, we were asked to do these set of questions while looking at this table here. 
+00:34
+So the order of which the frontier is part of each iteration, whether it finds Hubble and Path or not to Y, the cost of expanding the frontier in terms of nodes listed using heuristic best first search,Cost-based best first search and A-star search. 
+00:50
+So, first heuristic best first search, you can see the entire path, expand A, expand on B, expand on D, and we get the path and the total edge cost.
+01:08
+And we conclude that this is not optimal because it ignores the edge cost and focuses on the closest path to the goal. 
+01:13
+Therefore, the edge cost is not the cheapest it can be. 
+01:16
+It can be cheaper than 10. 
+01:18
+Then we go to cost-based best first search. 
+01:22
+Expand A, expand B, smallest cost expand C.
+01:32
+E = D, expand E first, and then smallest cost stop at G. 
+01:36
+So we get a path of A, C, E, G, and a total edge cost of 8, which is optimal because it always expands the cheapest path found. 
+01:45
+All edge costs are positive, so the lowest cost path will be reached first. 
+01:49
+Lastly, we do A* search. 
+01:52
+So we choose the lower minimum, expand A,Use this in C so we expand B, B equals C, we expand D first, then we expand C and at the end we get the path of A, C, E, G and total edge cost of A again, which is optimal because it combines the cost so far with the estimated remaining cost. 
+02:17
+So we choose the cheapest path to the goal when the heuristicdoes not overestimate the distance left. 
+02:26
+Lastly, we did a* exercise.py, which is right here in VS Code. 
+02:33
+I'm going to showcase in VS Code. 
+02:36
+Here's the code and the output.
+02:46
+Is here.
+02:56
+Next we have week 8. 
+02:57
+We were given this table and we need to find the best next move. 
+03:03
+So we start off in the code by defining the max to move and min to move. 
+03:07
+You can see here max is A, D, E, F, G and then B, C and then I to P are all minimum. 
+03:16
+And then we define the leaf utilities.
+03:19
+8, 6, 7, so on. 
+03:23
+And then their moves. 
+03:24
+So here we calculate it normally through minimax. 
+03:30
+Leaf utilities are defined. 
+03:32
+Check each upwards from these nodes. 
+03:34
+D max, max equals 8, D max equals 7, min equals 7.
+03:41
+X out of 4, 3 is 4, X out of 9, 2 is 9, minimum out of 4, 9 is 4, X is 7, 4 is 7. 
+03:49
+So that was an A. 
+03:53
+So the best next move is max B and value of 7. 
+03:57
+And here is the code to do the same thing. 
+04:00
+And the output also gets best move B and value of 7.
+04:06
+Next is alpha beta pruning, which is the same thing, we define all the table aspects, and then we do alpha beta pruning. 
+04:15
+We define the utilities again, evaluate B at D max, A equals 8. 
+04:23
+D returns 8 at E max.
+04:27
+= 7, max between 8 and 7 is 8, and so on, return 7, evaluate C, C returns 4, evaluate A, value max 7, 4, 7, best move B. 
+04:42
+And here's the code to do so in alpha-beta pruning, and the output concludes with best move B,at value 7 as well. 
+04:52
+Lastly, we have week 8 game search, which is right here. 
+04:56
+Here is the code, CB, final successors, and the utilities, and then all the actions. 
+05:05
+And here is the output. 
+05:08
+SminimaxMove turns out to be B, and AlphaBetaMove is also B.
+05:12
+Next we have week 9. 
+05:13
+Starting off, we were asked to make a bunch of actions that make much of grids, boards, and boardless of PL. 
+05:20
+So first one is an N times N empty board. 
+05:24
+Here's an example here. 
+05:27
+This code creates the board defined. 
+05:30
+The next section makes the same kind of board, but empty is insteadrepresented by two empty brackets. 
+05:39
+Part two was to use prologue list manipulation to place a few items in the specified table. 
+05:45
+For example, here's the input to place items in the new board. 
+05:50
+Part three was to print the grid with padding, which would look like this output.
+05:56
+And then part four was to return adjacent locations for each cell in the grid. 
+06:00
+So we pick a cell, for example, right here. 
+06:05
+It gets all of the adjacent 
+06:07
+elements. 
+06:09
+As for the output, we wanted to get a 3x3 board that's right here. 
+06:15
+Here's the same board but withE replaced by the brackets. 
+06:21
+Here's placing a new item in the board. 
+06:25
+And now here's representing the board in a grid-like 
+06:28
+format. 
+06:29
+And then here's the same with padding.
+06:33
+With row 1, row 2, and row 3. 
+06:37
+And then lastly, finding adjacent forward elements. 
+06:41
+2, 2, 2. 
+06:44
+As you can see here, 1, 2 north, 3, 2 south, 2, 3 east, and 2, 1 west are all the adjacent elements. 
+06:51
+Next is semantic representation.pl.
+06:54
+Here we write a set of triplets that support the given semantic networks. 
+06:57
+So we define cat as a mammal, is a cat mammal. 
+07:02
+We define mammal as an animal. 
+07:04
+Then we define bird as an animal as well. 
+07:07
+And we define Tom as a cat. 
+07:10
+Cat likes cream. 
+07:12
+Tom is colored ginger. 
+07:14
+Tom is owned by John. 
+07:16
+Tom caughta bird, the cache sat on the mesh, and the mammal has fur. 
+07:24
+All these facts represent this graph here. 
+07:31
+As for the purpose, we construct a rule that will prove that Tom caught an animal. 
+07:36
+So got animal person.
+07:39
+individual caught person animal and is a animal animal. 
+07:45
+So in this case we check that Tom caught an animal and the way this is done it says that Tom caught a bird and a bird is an animal therefore caught animal Tom is true. 
+07:59
+As for the outputs we check that caught TomWe check that Tom caught a bird, which is true, and that bird is an animal, which is true, 
+08:07
+because these are true, caught animal Tom is true. 
+08:11
+Next is frame representation, representation of QL. 
+08:14
+Here is the code for nanotechnology transfer report. 
+08:22
+Here we define 
+08:24
+name, 
+08:27
+due date, and then here is the template for the page. 
+08:33
+So when we run make nanotechnology transfer report, it prints all the definitions. 
+08:39
+Dear Martha Roher, report on nanotechnology transfer is due from you by September 30th.
+08:45
+The length is 30 pages. 
+08:49
+Next is robot.pl. 
+08:51
+For this task we were asked to make a pathfinding code for a robot that starts at R1C1 and has to get to R5C5 without moving diagonally. 
+09:03
+So here's the code to do this.
+09:08
+This is after asking Claude to describe the gridbox.pl from our sample code. 
+09:20
+Here is the output afterwards. 
+09:23
+You can see here that here is the normal path, 
+09:26
+Then we were asked to find a path without touching green squares, which is here as well. 
+09:34
+R1C1 all the way down to here to R5C5.
+09:42
+Next is week 10. 
+09:43
+To start off we were asked to make a parser that uses the given sentence here. 
+09:49
+Phido is a dog, Tweety is a bird, Socrates is a man, and so on. 
+09:54
+We were asked to check a fact against the statements in the list. 
+09:57
+So here's the code for that. 
+10:00
+Next we convert a sentence into a fact.
+10:04
+And we have the same code but for an instead of a. 
+10:08
+Remove ending s to make words singular. 
+10:11
+And if it is a statement, it is checked against the sentence list here. 
+10:15
+And the same but for an instead of a. 
+10:19
+Next it checks if it's a question. 
+10:23
+And then it removes the ending s to make the word singular.
+10:27
+And then here is the case for if the sentence does not meet any of the bulb patterns. 
+10:32
+It just says I do not understand. 
+10:38
+Next, it checks the query against the sentence list and reports the results. 
+10:43
+If it's true, it answers yes. 
+10:44
+If it's false, answer no. 
+10:46
+If the statement is in the sentence list, then it answers true. 
+10:49
+And if the statement is not in the sentence list, it answers false.
+10:55
+Lastly, it processes a list of sentences one by one. 
+10:59
+And here is the output to all the code. 
+11:02
+You can see here I try Fido is a dog, which is true. 
+11:06
+And then I check Fido is a bird, which is false. 
+11:10
+And then it checks the process for does Fido sleep? 
+11:12
+Yes, because it is in the sentences here.
+11:16
+Fido sleeps. 
+11:18
+And lastly, does Tweety sleep? 
+11:21
+Which replies with no, because it's not in the list of sentences. 
+11:29
+Next is week10parser.pl, which is used to produce a DCG grammar to parse and accept or reject the sentences.
+11:37
+The sentence is either a statement or a question. 
+11:38
+The statement has a noun, phrase, followed by a verb phrase, and so on. 
+11:49
+It's ease of tests accepted by the grammar, whether the text is accepted or rejected. 
+11:54
+If the sentence is accepted by a grammar, answer accepted, otherwise rejected.
+12:00
+And here are the example sentences again. 
+12:02
+It checks the examples. 
+12:04
+So here are the outputs. 
+12:06
+Check sentence Fido is a dog accepted. 
+12:09
+Does Fido sleep? 
+12:10
+Accepted. 
+12:12
+And check sentence Fido eats rejected because it's not here. 
+12:17
+Next is electricalparser.pl.
+12:20
+and it's grammar file wirelnp.pl. 
+12:27
+You can see it has a similar format as the previous parser. 
+12:36
+It checks the rules here to either accept or reject an answer.
+12:43
+And here are the outputs. 
+12:45
+The plug is connected to the socket, accepted. 
+12:48
+Wire one is connected to the plug, accepted. 
+12:51
+All the wires are good, accepted. 
+12:53
+The plug is good, rejected, because it is not defined here.
+13:00
+Next is week 11. 
+13:01
+For this week, we were asked to use Claude to 
+13:04
+make these project 
+13:05
+files for this week. 
+13:07
+We were asked to put this message into Claude and examine the results made by it. 
+13:14
+Here is the result.
+13:17
+So first is heuristic search explanation. 
+13:27
+This is after careful examination and requests for more comments and just a more clear format. 
+13:39
+And here is the output from that code. 
+13:43
+See heuristic search.
+13:46
+Three iterations, a bunch of iterations for cost search, and a star search. 
+13:54
+A star results, total edge cost equals 4. 
+14:05
+And then next was the same thing for search explanation compare.pl, which I did the same thing.
+14:16
+I asked Claude to be more descriptive with its comments and it produced this result. 
+14:44
+So the main thing I found myself doing when using Claude is simplifying the code to make it less complicated and less confusing.
+14:54
+and also asking for more comments to describe areas that I were a little unsure of. 
+15:00
+The extra explanations help me understand how search chooses its next step and why some routes cost more than others.
+15:07
+Lastly is the assignment.
+15:09
+For this assignment, I made AIRobot.pl with help from Copilot 
+15:16
+Here is the project file called airobot.pl You can see here all the parts were defined starting off with the corridor links South corridor, West corridor, North corridor, and East corridor Starting off with part 1Here's a small meta interpreter for conjunctions, rules, and represented facts.
+15:43
+Here's for the navigation.
+15:47
+Next is part 2, so that each door is either open or closed, and that is defined throughout the project.
+15:56
+They start closed, except for this door right here.
+16:02
+Next was the corridor links.
+16:08
+Then part 4, a closed door is locked and requires a key.
+16:12
+And here are the key rows below.
+16:18
+Next is part 5 to 8.
+16:20
+So robot is R2D2.
+16:25
+And initial location is at E0.
+16:28
+Trans station at C0, so that's when that's at the highest amps.
+16:32
+Initial inventory is empty.
+16:34
+Key item is the master key, and the key location for the master key is R117.
+16:39
+The coffee machine is in the canteen, and which location is in the canteen.
+16:45
+And then Paul's office is in R101.
+16:48
+So, in part 9,R2D2 power supply and action costs in amps.
+16:53
+So initial power is 150, the amp cost for opening a door is 3, and the cost for unlocking a door is 2.
+17:03
+Right now the meta fact for cost of move is at 4, but this was initially at 1 amps.
+17:10
+the output starting off when move is equal to 1 amp.
+17:15
+You can see here it makes the path to go to the canteen.
+17:20
+It goes to move all the way to C18 to the canteen.
+17:27
+To get the key is its own task as well.
+17:31
+Get the master key, two feasible routes, and here is the route it takes.
+17:37
+Lastly, the full route to deliver coffee to Paul, it does all these tasks in one route.
+17:45
+Get the key, give a coffee to Paul.
+17:51
+Like the lowest cost route in amps, it takes the steps and collects the master key in R117.
+17:59
+Next, it goes and collects the coffee which is in the canteen.
+18:05
+It makes the move to the canteen and it explains whyR2D2 is doing what it does.
+18:14
+Here's to get the key.
+18:17
+It needed to unlock Paul's office door.
+18:20
+Why R2D2 is pursuing to get coffee?
+18:22
+Coffee must be collected on the canteen before delivering.
+18:25
+And now why is R2D2 pursuing to deliver coffee to Paul?
+18:29
+Because delivery is the final goal and depends on having the key and coffee.
+18:32
+So here's the final stretch.
+18:35
+to get to Paul with the coffee, two feasible routes from the canteen to R101 and so it picks the lowest cost route.
+18:43
+It makes all the steps, unlocking a door takes 5 amps, takes one more step to go into the room and delivers the coffee to Paul's office.
+18:51
+When the task is complete, it remains with 120 amps.
+18:57
+And here is the inventory by the end and its history, its action history.
+19:02
+So by the end of all the tasks, the power remaining was 120 amps.
+19:08
+Next, we were asked to observe the results when the amp cost to move is 4.
+19:16
+So it looks for the cheapest cost again.
+19:19
+Same thing again. 
+19:23
+This time the amp cost is higher, so remaining amps changes. 
+19:28
+So after all of the routes, it delivers the coffee with 45 remaining amps. 
+19:38
+Very different to the 120 amps before.
+19:42
+However, one interesting thing about this is that the route stayed the exact same because it was always the cheapest route. 
+19:50
+In here, 1, 101, 103, 105, 107. 
+19:58
+If you take a look at the route for all tasks, they remain the same. 
+20:05
+In conclusion,Despite the change after amp cost, the only thing that changes was the remaining apps. 
+20:10
+The route was always the cheapest in that route that it went in one app. 
+20:16
+It just costed more amps to move, but it was always the cheapest route that it was taking. 
+20:20
+So the route never changes despite the amp cost. 
+20:24
+That was my lab submission for 6 to 11 and the assignment. 
+20:28
+Thank you for listening.
+
+NOTE: Many inaccuracies are likely to appear in this transcript. It is recommended that whoever reads this watches the video provided in order to get the full, accurate explanation of this submission.
